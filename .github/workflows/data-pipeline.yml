@@ -30,7 +30,14 @@ jobs:
       # shapefile and a lockfile-only install has failed on CI before for
       # exactly this class of dependency.
       - run: npm install
+      # `--dns-result-order=ipv4first`: on a GitHub runner Node prefers the AAAA
+      # record, and agriculture.gov.au's CDN black-holes IPv6 from datacentre
+      # ranges — the request hangs to the timeout rather than refusing, which
+      # looks exactly like the site being down. Pinning IPv4 is the documented
+      # fix for the same class of failure on two other sites in this fleet.
       - run: node pipeline/collect.mjs
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
       - run: node pipeline/aggregate.mjs
       - run: node pipeline/gates.mjs
       - name: Commit data

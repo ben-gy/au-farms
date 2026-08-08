@@ -48,28 +48,48 @@ const SHAPE = { file: 'aagis_asgs16v1_g5a.shp_.zip', minBytes: 2_000_000 };
  */
 const SIMPLIFY_PCT = 8;
 
-async function fetchWithRetry(url, { attempts = 4 } = {}) {
+/**
+ * Headers shaped like a real browser navigation.
+ *
+ * agriculture.gov.au sits behind a CDN that is markedly happier with a
+ * browser-shaped request. This is not evasion — the files are public and CC BY
+ * 4.0 — it avoids a default-UA tarpit that silently hangs rather than refusing.
+ * The Sec-Fetch-* set matters: the same request without them has been observed
+ * to hang from a datacentre IP while succeeding from a laptop.
+ */
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'Accept-Language': 'en-AU,en-GB;q=0.9,en;q=0.8',
+  'Cache-Control': 'no-cache',
+  'Pragma': 'no-cache',
+  'Sec-Fetch-Dest': 'document',
+  'Sec-Fetch-Mode': 'navigate',
+  'Sec-Fetch-Site': 'none',
+  'Sec-Fetch-User': '?1',
+  'Upgrade-Insecure-Requests': '1',
+};
+
+async function fetchWithRetry(url, { attempts = 4, timeoutMs = 120_000 } = {}) {
   let lastErr;
   for (let i = 0; i < attempts; i++) {
+    // An explicit AbortController rather than relying on the platform default:
+    // undici's default gives up long before a 12 MB file crosses a slow link,
+    // and the failure looks identical to a refusal.
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), timeoutMs);
     try {
-      const res = await fetch(url, {
-        headers: {
-          // agriculture.gov.au is fronted by a CDN that is markedly happier
-          // with a browser-shaped request. This is not evasion — the file is
-          // public and CC BY — it just avoids a default-UA tarpit.
-          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-          'Accept': '*/*',
-          'Accept-Language': 'en-AU,en;q=0.9',
-        },
-        redirect: 'follow',
-      });
+      const res = await fetch(url, { headers: BROWSER_HEADERS, redirect: 'follow', signal: ac.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
       return Buffer.from(await res.arrayBuffer());
     } catch (err) {
       lastErr = err;
-      const wait = 2000 * 2 ** i;
-      process.stdout.write(`  retry ${i + 1}/${attempts} after ${wait}ms — ${err.message}\n`);
+      const wait = 3000 * 2 ** i;
+      const cause = err?.cause?.code ?? err?.cause?.message ?? err?.name ?? '';
+      process.stdout.write(`  retry ${i + 1}/${attempts} after ${wait}ms — ${err.message}${cause ? ` (${cause})` : ''}\n`);
       await new Promise((r) => setTimeout(r, wait));
+    } finally {
+      clearTimeout(timer);
     }
   }
   throw lastErr;

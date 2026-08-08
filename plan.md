@@ -39,19 +39,30 @@ then hands the reader the tools to attack it.
 All CC BY 4.0 per agriculture.gov.au/copyright. All on stable static paths — no rotating asset ids,
 which is why this source was chosen over the ABARES fisheries and forestry workbooks.
 
-## Key Features
-1. **The Ledger** — waterfall over ABARES' exact accounting chain, three identities reconciling to
-   the dollar plus one deliberately broken joint.
-2. **Two Engines** — dual cumulative dollar areas with the eight negative-appreciation years drawn
-   as signed columns beneath, and a start-year scrubber that re-bases the whole claim live.
-3. **Where Farming Pays** — the single choropleth on real AAGIS boundaries, exclude/include flip.
-4. **The Field** — 32 × 36 matrix, switchable between land, farming and *evidence*.
-5. **Yield Trails** — 32 log–log connected-scatter small multiples, land value vs receipts per hectare.
-6. **The Mechanism** — indexed log-axis series fan with a per-farm / per-hectare toggle.
-7. **Cost Gap** — every expense line as a dumbbell against the 32-region median, with the difference
-   rule greying out gaps smaller than the survey error.
-8. **The Spread** — paired beeswarm of all 32 regions, farming-only against including land.
+## Key Features (as built)
+1. **The Ledger** — the decomposition itself: 35 settled years as paired signed columns, the two
+   running totals, the eight negative-appreciation years, a start-year control that re-bases the
+   claim live, and the same ledger region by region with its ranking exclusions counted on the page.
+2. **Two Engines** — the same decomposition cut by industry (7 small multiples), by agro-climatic
+   zone, and by region, so "who is this actually true of?" gets an answer rather than an average.
+3. **Where Farming Pays** — the single choropleth on real AAGIS boundaries, exclude/include flip on
+   identical geometry and an identical zero-anchored scale.
+4. **The Field** — the physical farm: hectares, tonnes, head, crop mix and yields.
+5. **Yield Trails** — land value against receipts with time as the path, one thread per region.
+6. **The Mechanism** — five national quantities on one indexed baseline, with the per-hectare control.
+7. **The Cost Gap** — receipts against costs, what the bill is made of, and where a region's cost
+   structure genuinely differs, with the difference rule applied to every comparison.
+8. **The Spread** — size and performance thirds, showing the land adds a similar amount to every
+   group and the farming is what separates them.
 9. **A five-tier evidence system** applied to every mark on every view, and never switchable off.
+
+**Note on how this differed from the design phase.** The view set was specified up front by a
+design-synthesis pass (waterfall / cumulative area / choropleth / matrix / trellis / indexed fan /
+dumbbell / beeswarm). A tooling mistake meant the eight implementation agents each received an empty
+spec and designed their own view instead. The result is a *better balanced* set than the original —
+the original had two matrix-shaped views and no physical-production view, and two of its proposals
+would have duplicated each other — but it is not the set the design phase chose, and this file
+records the built set rather than the planned one.
 
 ## Style Direction
 **Tone:** professional / practical — a working paper ledger, not a dashboard.

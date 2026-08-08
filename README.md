@@ -88,24 +88,30 @@ otherwise.
 
 ## Features
 
-- **The Ledger** — a waterfall over ABARES' exact accounting chain, with three identities that
-  reconcile to the dollar and one **deliberately broken joint** where the obvious identity does not
-  hold (it fails in 38.4% of region-years, so it is drawn broken rather than fudged).
-- **Two Engines** — 36 years of farming income and land appreciation as two cumulative running
-  sums, with the annual appreciation as signed columns underneath so the eight negative years are
-  unmissable. A start-year scrubber re-bases both and restates the share live.
+- **The Ledger** — the whole argument in one page: 35 settled years as paired signed columns
+  (farming beside land), the two running totals, the eight years land went backwards, and a
+  start-year control that re-bases the claim live so you can watch it survive. Plus the same ledger
+  region by region, with 13 of 32 regions **excluded from the ranking and counted on the page**
+  because their estimates are not firm enough to rank.
+- **Two Engines** — the same decomposition, cut three ways: by industry (seven small multiples from
+  the national file, the land's contribution filled ochre above the farming line and crimson below
+  it wherever holding land *cost* that industry money), by agro-climatic zone, and by region.
 - **Where Farming Pays** — the site's one choropleth, on the real 32-polygon AAGIS boundaries, with
-  an exclude/include flip on identical geometry and an identical zero-anchored scale.
-- **The Field** — a 32 × 36 matrix of every region-year, grouped by zone, switchable between land,
-  farming and *evidence* — the third layer being a map of where the survey is thin.
-- **Yield Trails** — 32 small-multiple log–log trails of land value per hectare against receipts per
-  hectare, with iso-yield diagonals.
-- **The Mechanism** — five national series indexed on a log axis, with a per-farm / per-hectare
-  toggle that answers the consolidation objection with a control.
-- **Cost Gap** — every expense line as a dumbbell against the 32-region median, with the difference
-  rule greying out any gap smaller than the survey error.
-- **The Spread** — the 32 regions as a paired beeswarm, farming-only against including land, which
-  shows how little of the ranking between them is distinguishable from noise.
+  an exclude/include flip on identical geometry and an identical zero-anchored scale. Regions the
+  survey cannot support are left grey rather than shaded a plausible colour.
+- **The Field** — the physical farm underneath every dollar figure: hectares, tonnes and head, what
+  the paddock grows, what it yields, and how much of the property is cropped at all.
+- **Yield Trails** — every other view puts land and farming against *time*; this one puts them
+  against *each other* and lets time be the path, one thread per region from its own first surveyed
+  year to 2023–24.
+- **The Mechanism** — five national quantities on one indexed baseline, with the per-hectare control
+  that answers "this is just consolidation" rather than caveating it.
+- **The Cost Gap** — what comes in, what goes straight back out, what the bill is made of, and where
+  a region's cost structure genuinely differs from its peers — with the difference rule greying out
+  any gap smaller than the combined survey error.
+- **The Spread** — the averages stop describing anybody once you split the farms into size and
+  performance groups. The land adds a broadly similar amount to every group; what separates them is
+  the farming.
 
 ## Tech stack
 

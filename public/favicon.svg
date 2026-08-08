@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Farm Economics">
+  <rect width="64" height="64" rx="12" fill="#2f5d3f"/>
+  <!-- the paddock: two ploughed bands, the ground the whole site is about -->
+  <path d="M4 44c12-6 26-8 38-5 8 2 14 5 18 8v9H4z" fill="#7a5c33"/>
+  <path d="M4 39c12-6 26-8 38-5 8 2 14 5 18 8v4c-4-3-10-6-18-8-12-3-26-1-38 5z" fill="#a9803f"/>
+  <!-- the asset line: rising far faster than the ground it sits on -->
+  <path d="M9 37 L22 30 L33 33 L45 19 L56 12" fill="none" stroke="#e8c86a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="56" cy="12" r="4.6" fill="#e8c86a"/>
+</svg>

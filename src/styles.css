@@ -1,0 +1,493 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 Ben Richardson <hi@ben.gy>
+ *
+ * A light, warm-paper agricultural theme. The audience is farmers, farm
+ * consultants, rural lenders and agricultural journalists — practical people
+ * reading a serious financial document, often on a phone in a ute. So: earth
+ * tones, generous line height, no dark-mode terminal aesthetic, and numbers in
+ * a monospace face so columns line up.
+ *
+ * COLOUR MEANS ONE THING, EVERYWHERE. This is the site's whole argument, so it
+ * is enforced by the palette rather than by discipline:
+ *
+ *   --farming  (teal-green) = what the FARMING earned
+ *   --land     (ochre)      = what the LAND appreciated
+ *
+ * Those two hues never encode anything else — not a category, not a zone, not
+ * a UI state. The diverging return ramp is built from the farming hue at the
+ * positive end and a clay red at the negative end, so "green is farming making
+ * money" reads identically on the map, the matrix and every chart.
+ *
+ * Reliability is deliberately NOT a colour. It is opacity and texture, so it
+ * can sit on top of a value colour without competing with it. */
+
+/* MANDATORY — the [hidden] guard.
+ *
+ * An author rule like `.modal-wrap{display:grid}` OUTRANKS the browser's
+ * `[hidden]{display:none}` — author origin beats the UA stylesheet regardless
+ * of specificity. Any element hidden with the `hidden` ATTRIBUTE that is also
+ * given a `display` by a class is therefore never actually hidden: it renders
+ * from first paint, sits over the page, and `el.hidden = true` does nothing at
+ * all. This has shipped an undismissable modal before. */
+[hidden] { display: none !important; }
+
+:root {
+  --bg-base: #faf8f3;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f3efe6;
+  --bg-panel: #ffffff;
+  --bg-hover: #efeadf;
+  --bg-active: #e4ddcd;
+
+  --border-subtle: #e6e0d3;
+  --border-default: #d2c9b6;
+  --border-strong: #ab9f86;
+
+  --text-primary: #1b1a16;
+  --text-secondary: #4b473e;
+  --text-tertiary: #665f52;   /* 5.9:1 on --bg-base */
+  --text-muted: #6f6759;      /* 5.3:1 on --bg-base — still a reading colour */
+
+  /* ── the two semantic hues. Nothing else may use them. ── */
+  --farming: #1f6f5c;         /* what the farming earned */
+  --farming-soft: #dcece7;
+  --land: #b96c14;            /* what the land appreciated */
+  --land-soft: #f6e7d2;
+
+  --accent-primary: #1f6f5c;
+  --accent-primary-hover: #17564780;
+  --accent-soft: #dcece7;
+
+  /* Diverging ramp for rate of return, centred on zero.
+     Negative end is a clay red, positive end is the farming hue. */
+  --ret-neg-3: #8c2f1c;
+  --ret-neg-2: #b8613f;
+  --ret-neg-1: #dda385;
+  --ret-zero:  #f2ece0;
+  --ret-pos-1: #a8cbbc;
+  --ret-pos-2: #4f9880;
+  --ret-pos-3: #1f6f5c;
+
+  /* Zone tints — desaturated on purpose so they read as GROUPING, never as a
+     measured value competing with the two semantic hues above. */
+  --zone-pastoral: #b08a5d;
+  --zone-wheat: #cbb26a;
+  --zone-rain: #7fa593;
+
+  --status-good: #14654a;
+  --status-warn: #8f5407;
+  --status-bad: #9b2c17;
+  --status-info: #1f6f5c;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  --font-size-xs: 0.6875rem;
+  --font-size-sm: 0.75rem;
+  --font-size-base: 0.875rem;
+  --font-size-lg: 1rem;
+  --font-size-xl: 1.125rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 0.75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2rem;
+
+  --radius-sm: 5px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+
+  --header-h: 54px;
+  --shadow-sm: 0 1px 2px rgba(27, 26, 22, .06), 0 1px 3px rgba(27, 26, 22, .04);
+  --shadow-md: 0 4px 14px rgba(27, 26, 22, .10);
+  --shadow-lg: 0 18px 48px rgba(27, 26, 22, .22);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  background: var(--bg-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  /* `clip`, never `hidden`: `overflow-x: hidden` silently kills position:sticky
+     on descendants, which takes the header down with it. */
+  overflow-x: clip;
+}
+body.drawer-open { overflow: hidden; }
+
+/* ───────────────────────────────── shell ─────────────────────────────────── */
+
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+.main-content { flex: 1 0 auto; width: 100%; }
+.site-footer { flex-shrink: 0; }
+
+.site-header {
+  position: sticky;
+  top: 0;
+  /* Below overlays (2000+), above page content. A header that outranks the
+     modal layer paints dialogs underneath the nav. */
+  z-index: 900;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  min-height: var(--header-h);
+}
+.header-inner {
+  max-width: 1600px; margin: 0 auto;
+  display: flex; align-items: center; gap: var(--space-lg);
+  padding: 0 var(--space-lg); min-height: var(--header-h);
+}
+.brand { display: flex; align-items: center; gap: var(--space-sm); text-decoration: none; color: inherit; flex-shrink: 0; }
+.brand-mark { width: 26px; height: 26px; flex-shrink: 0; }
+.brand-name { font-weight: 660; font-size: var(--font-size-lg); letter-spacing: -0.01em; white-space: nowrap; }
+.header-spacer { flex: 1 1 auto; min-width: 0; }
+
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; min-height: 40px; padding: 0 var(--space-sm);
+  background: transparent; border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm); color: var(--text-secondary);
+  font: inherit; font-size: var(--font-size-sm); cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.site-nav {
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  position: sticky; top: var(--header-h); z-index: 880;
+}
+.nav-inner {
+  max-width: 1600px; margin: 0 auto; padding: 0 var(--space-sm);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin;
+}
+.nav-tab {
+  flex: 0 0 auto; padding: 0 var(--space-md); min-height: 42px;
+  display: inline-flex; align-items: center;
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--text-tertiary); font: inherit; font-size: var(--font-size-base);
+  cursor: pointer; white-space: nowrap;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+.nav-tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+.nav-tab[aria-current='page'] { color: var(--accent-primary); border-bottom-color: var(--accent-primary); font-weight: 600; }
+
+.view-wrap { max-width: 1600px; margin: 0 auto; padding: var(--space-xl) var(--space-lg) var(--space-2xl); }
+.view-wrap.narrow { max-width: 1100px; }
+
+.view-head { margin-bottom: var(--space-xl); }
+.view-head h1 { font-size: var(--font-size-3xl); line-height: 1.15; letter-spacing: -0.02em; font-weight: 680; }
+.view-head h2 { font-size: var(--font-size-2xl); line-height: 1.2; letter-spacing: -0.015em; }
+.view-head p { color: var(--text-secondary); max-width: 70ch; margin-top: var(--space-sm); }
+.view-head .lede { font-size: var(--font-size-lg); }
+
+.site-footer { background: var(--bg-elevated); border-top: 1px solid var(--border-subtle); margin-top: var(--space-2xl); }
+.footer-inner {
+  max-width: 1600px; margin: 0 auto; padding: var(--space-xl) var(--space-lg);
+  display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-xl);
+  align-items: center; font-size: var(--font-size-sm); color: var(--text-tertiary);
+}
+.footer-inner a { color: var(--accent-primary); text-decoration: underline; text-underline-offset: 2px; }
+.footer-inner a:hover { color: var(--accent-primary-hover); }
+.footer-sources { flex: 1 1 340px; min-width: 0; }
+
+/* ─────────────────────────────── controls ────────────────────────────────── */
+
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: 3px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 40px; padding: 0 var(--space-lg);
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm); color: var(--text-primary);
+  cursor: pointer; transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.btn:hover { background: var(--bg-hover); }
+.btn[aria-pressed='true'], .btn.is-active {
+  background: var(--accent-primary); border-color: var(--accent-primary); color: #fff;
+}
+.btn-sm { min-height: 32px; padding: 0 var(--space-md); font-size: var(--font-size-sm); }
+
+.field-label { display: block; font-size: var(--font-size-sm); color: var(--text-tertiary); margin-bottom: var(--space-xs); }
+select, input[type='search'], input[type='text'], input[type='range'] {
+  /* 16px on mobile, or iOS zooms the whole page on focus. */
+  font-size: 16px;
+  min-height: 44px; padding: 0 var(--space-md);
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm); max-width: 100%;
+}
+input[type='range'] { padding: 0; accent-color: var(--accent-primary); }
+@media (min-width: 768px) { select, input[type='search'], input[type='text'] { font-size: var(--font-size-base); } }
+
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: flex-end; margin-bottom: var(--space-lg); }
+.control { display: flex; flex-direction: column; min-width: 0; }
+
+.seg { display: inline-flex; border: 1px solid var(--border-default); border-radius: var(--radius-sm); overflow: hidden; }
+.seg button {
+  min-height: 40px; padding: 0 var(--space-md); background: var(--bg-surface);
+  border: none; border-right: 1px solid var(--border-subtle); cursor: pointer;
+  color: var(--text-secondary); font-size: var(--font-size-sm); white-space: nowrap;
+}
+.seg button:last-child { border-right: none; }
+.seg button[aria-pressed='true'] { background: var(--accent-primary); color: #fff; font-weight: 600; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: var(--space-xs);
+  padding: 2px var(--space-sm); border-radius: 999px;
+  background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+  font-size: var(--font-size-xs); color: var(--text-secondary); white-space: nowrap;
+}
+.pill-clear { cursor: pointer; min-height: 32px; }
+.pill-clear:hover { background: var(--bg-active); }
+
+/* ───────────────────────────── cards & stats ─────────────────────────────── */
+
+.card {
+  background: var(--bg-panel); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); padding: var(--space-lg); box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+.card-title { font-size: var(--font-size-lg); font-weight: 640; letter-spacing: -0.01em; }
+.card-sub { font-size: var(--font-size-sm); color: var(--text-tertiary); margin-top: 2px; }
+
+/* `minmax(0, …)` everywhere: a bare `1fr` is `minmax(auto, 1fr)`, and that
+   `auto` minimum lets a nowrap child force the whole track wider than the
+   viewport — the classic mobile sideways-scroll blowout. */
+.grid { display: grid; gap: var(--space-lg); grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+.grid-2 { display: grid; gap: var(--space-lg); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+.stat-row { display: grid; gap: var(--space-md); grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+.stat { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md) var(--space-lg); min-width: 0; }
+.stat-value { font-family: var(--font-mono); font-size: var(--font-size-2xl); font-weight: 600; letter-spacing: -0.02em; }
+.stat-value.farming { color: var(--farming); }
+.stat-value.land { color: var(--land); }
+.stat-label { font-size: var(--font-size-sm); color: var(--text-tertiary); }
+.stat-note { font-size: var(--font-size-xs); color: var(--text-muted); margin-top: 2px; }
+
+/* ─────────────────────────────── tables ──────────────────────────────────── */
+
+/* The scroller is the WRAPPER. An `overflow-x: auto` further up the ancestor
+   chain captures `position: sticky` and parks the header mid-table. And
+   `overflow-x: auto` with `overflow-y: visible` computes to `overflow-y: auto`,
+   making this a scrollport on both axes — so a sticky <thead> needs this box to
+   have a real max-height to stick against, or it never visibly sticks at all. */
+.table-scroll {
+  overflow-x: auto; overflow-y: auto; max-height: min(70vh, 720px);
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+table { border-collapse: collapse; width: 100%; font-size: var(--font-size-base); }
+th, td { text-align: left; padding: var(--space-sm) var(--space-md); border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+thead th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--bg-elevated); font-size: var(--font-size-sm);
+  color: var(--text-secondary); font-weight: 640; white-space: nowrap;
+}
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { background: var(--bg-active); }
+tbody tr:nth-child(even) { background: rgba(0,0,0,.015); }
+tbody tr.clickable { cursor: pointer; }
+tbody tr.clickable:hover { background: var(--accent-soft); }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+td.pos { color: var(--farming); }
+td.neg { color: var(--status-bad); }
+
+/* ──────────────────────────────── charts ─────────────────────────────────── */
+
+.chart-frame { position: relative; }
+.chart-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+svg.chart { display: block; max-width: 100%; height: auto; }
+.axis-text { font-size: 11px; fill: var(--text-tertiary); }
+.axis-title { font-size: 11px; fill: var(--text-secondary); font-weight: 600; }
+.axis-line { stroke: var(--border-default); stroke-width: 1; }
+.grid-line { stroke: var(--border-subtle); stroke-width: 1; }
+.zero-line { stroke: var(--text-secondary); stroke-width: 1.4; }
+.mark { transition: opacity var(--transition-fast); }
+.mark:hover { opacity: .82; }
+.mark.dim { opacity: .14; }
+.mark.sel { stroke: var(--text-primary); stroke-width: 2; }
+.series-farming { fill: var(--farming); }
+.series-land { fill: var(--land); }
+.stroke-farming { stroke: var(--farming); fill: none; stroke-width: 2.2; }
+.stroke-land { stroke: var(--land); fill: none; stroke-width: 2.2; }
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-md); font-size: var(--font-size-sm); color: var(--text-secondary); }
+.legend-item { display: inline-flex; align-items: center; gap: var(--space-xs); min-width: 0; }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+button.legend-item { background: none; border: none; cursor: pointer; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); min-height: 32px; }
+button.legend-item:hover { background: var(--bg-hover); }
+button.legend-item[aria-pressed='false'] { opacity: .45; }
+
+.svg-zoom-controls { position: absolute; top: var(--space-sm); right: var(--space-sm); display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+.svg-zoom-controls button {
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm); cursor: pointer; color: var(--text-secondary);
+  font-size: var(--font-size-lg); line-height: 1; box-shadow: var(--shadow-sm);
+}
+.svg-zoom-controls button:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* ─────────────────────── uncertainty: texture, never colour ──────────────── */
+
+/* Reliability must be able to sit ON TOP of a value colour without competing
+   with it, so it is expressed as opacity plus a hatch — never as a hue. */
+.rel-caution { opacity: .78; }
+.rel-unreliable { opacity: .5; }
+.rel-unknown { opacity: .62; }
+[data-rel='unreliable'] { stroke: var(--text-tertiary); stroke-width: .6; stroke-dasharray: 2 2; }
+
+.reliability-key { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); font-size: var(--font-size-sm); color: var(--text-secondary); }
+.reliability-key .swatch { width: 22px; height: 12px; border-radius: 2px; display: inline-block; vertical-align: middle; margin-right: 4px; border: 1px solid var(--border-default); }
+
+.provisional-note { font-size: var(--font-size-xs); color: var(--text-muted); }
+
+/* ─────────────────────────────── tooltip ─────────────────────────────────── */
+
+/* initTooltip shows and hides purely by toggling `.visible`. Without BOTH rules
+   the tooltip is painted on first hover and NEVER hidden again — it simply
+   follows the pointer around the page forever, covering whatever is under it.
+   The class was toggled correctly the whole time; nothing styled it. */
+.hover-tip {
+  position: fixed; z-index: 2400; pointer-events: none;
+  max-width: 340px; padding: var(--space-sm) var(--space-md);
+  background: #232019; color: #f7f3ea; border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm); line-height: 1.45; white-space: pre-line;
+  box-shadow: var(--shadow-md);
+  opacity: 0; transition: opacity 110ms ease;
+}
+.hover-tip.visible { opacity: 1; }
+
+/* ─────────────────────── overlays: drawer / modal / glossary ─────────────── */
+
+/* Leaflet gives its own panes and controls a z-index up to 1000. The map frame
+   establishes its own stacking context (isolation: isolate; z-index: 0) so
+   those children cannot escape to the page root — and every overlay below sits
+   safely above 1000 regardless. A whole About panel once shipped rendering
+   UNDERNEATH a map because neither half of that was done. */
+.overlay-host { position: fixed; inset: 0; z-index: 2000; }
+.scrim { position: fixed; inset: 0; background: rgba(27, 26, 22, .42); }
+
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(600px, 100%); z-index: 2050;
+  background: var(--bg-surface); border-left: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg); overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+}
+.modal {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(760px, calc(100vw - 2rem)); max-height: min(84vh, 900px);
+  z-index: 2100; background: var(--bg-surface);
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--space-xl);
+}
+.gloss-pop {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: 2300; width: min(400px, calc(100vw - 2rem)); max-height: 80vh; overflow-y: auto;
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+  padding: var(--space-lg);
+}
+
+.overlay-head { display: flex; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-md); }
+.overlay-head h2 { font-size: var(--font-size-xl); line-height: 1.25; flex: 1 1 auto; min-width: 0; }
+.icon-close {
+  flex: 0 0 auto; width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm); cursor: pointer;
+  color: var(--text-secondary); font-size: var(--font-size-lg); line-height: 1;
+}
+.icon-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* ───────────────────────────── glossary links ────────────────────────────── */
+
+.glossary-link {
+  background: none; border: none; cursor: pointer;
+  color: var(--accent-primary); font: inherit;
+  border-bottom: 1px dotted currentColor;
+  /* No 44x44 pseudo-element hit box: an absolutely-positioned one centred on an
+     INLINE button reaches into the text lines above and below and swallows
+     their clicks, including clicks on ordinary links. WCAG 2.2 SC 2.5.8 exempts
+     targets inline in a sentence, so the honest fix is padding on the trigger
+     itself. */
+  padding: 0.25em 0;
+}
+.glossary-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; margin-left: 4px; vertical-align: middle;
+  border-radius: 50%; border: 1px solid var(--border-default);
+  background: var(--bg-elevated); color: var(--text-tertiary);
+  font-size: 11px; font-style: italic; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.glossary-icon:hover { background: var(--accent-soft); color: var(--accent-primary); }
+
+/* ────────────────────────────────── map ──────────────────────────────────── */
+
+.map-frame {
+  /* Contains Leaflet's panes so they cannot paint over the overlay layers. */
+  isolation: isolate; position: relative; z-index: 0;
+  height: min(70vh, 640px); min-height: 380px;
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden;
+}
+.leaflet-container { background: var(--bg-elevated); font: inherit; }
+
+/* ─────────────────────────────── utilities ───────────────────────────────── */
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-tertiary); }
+.small { font-size: var(--font-size-sm); }
+.xsmall { font-size: var(--font-size-xs); }
+.nowrap { white-space: nowrap; }
+/* Any truncating flex/grid child MUST also carry min-width: 0, or its
+   min-content width forces the track wider than the viewport. */
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: var(--space-md); }
+.row { display: flex; gap: var(--space-md); align-items: center; min-width: 0; }
+.row > .grow { flex: 1 1 auto; min-width: 0; }
+.shrink0 { flex-shrink: 0; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 3000;
+  background: var(--bg-surface); padding: var(--space-sm) var(--space-lg);
+  border: 1px solid var(--accent-primary); border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-link:focus { left: 0; }
+
+.note {
+  border-left: 3px solid var(--border-strong); padding: var(--space-sm) var(--space-md);
+  background: var(--bg-elevated); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: var(--font-size-sm); color: var(--text-secondary);
+}
+.note strong { color: var(--text-primary); }
+.note.warn { border-left-color: var(--status-warn); }
+.caveat { margin-top: var(--space-md); }
+
+.loading, .empty-state { padding: var(--space-2xl); text-align: center; color: var(--text-tertiary); }
+.skeleton { background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--bg-hover) 50%, var(--bg-elevated) 75%); background-size: 200% 100%; animation: pulse 1.4s infinite; border-radius: var(--radius-sm); }
+@keyframes pulse { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+.error-state { padding: var(--space-xl); border: 1px solid var(--status-bad); border-radius: var(--radius-md); background: #fdf2ef; color: var(--text-primary); }
+
+@media (max-width: 640px) {
+  .view-wrap { padding: var(--space-lg) var(--space-md) var(--space-2xl); }
+  .view-head h1 { font-size: 1.55rem; }
+  .drawer { width: 100%; border-left: none; }
+  .map-frame { height: 60vh; }
+}
